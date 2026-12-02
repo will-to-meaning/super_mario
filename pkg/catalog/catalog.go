@@ -8,9 +8,8 @@
 //     is pkg/level/data on disk, so a level the editor just saved can be played
 //     without rebuilding. Outside it, it is the copy compiled into the program,
 //     and it is read-only.
-//   - Local: the levels/ folder next to the program, read at run time. A level
-//     someone sends you goes here; copy the program and this folder together
-//     to share them.
+//   - Local: levels read at run time. The portable build uses the folder next
+//     to the program, while the Windows installer uses the user's data folder.
 //
 // A level is named by its source and id. A built-in and a local level may share
 // an id; both are listed.
@@ -40,6 +39,9 @@ const (
 
 // LocalDirName is the folder beside the program that holds local levels.
 const LocalDirName = "levels"
+
+// The Windows installer build sets this through the linker.
+var installedBuild string
 
 // RepoLevelDir is where the built-in levels live inside the repository.
 const RepoLevelDir = "pkg/level/data"
@@ -96,17 +98,21 @@ type Catalog struct {
 	// BuiltinDir is pkg/level/data on disk, or "" to use the levels compiled
 	// into the program.
 	BuiltinDir string
-	// LocalDir is the levels/ folder beside the program.
+	// LocalDir holds the player's local levels.
 	LocalDir string
 	// Embedded is the compiled-in levels, used when BuiltinDir is "".
 	Embedded fs.FS
 }
 
-// Default finds the two directories for the running program: the repository
-// from the working directory or the program's own directory, and the levels/
-// folder beside the program.
+// Default selects the installed or portable layout for this executable.
 func Default() *Catalog {
 	c := &Catalog{Embedded: level.Embedded()}
+	if installedBuild == "1" {
+		if dir, err := os.UserConfigDir(); err == nil {
+			c.LocalDir = filepath.Join(dir, "super-mario", LocalDirName)
+		}
+		return c
+	}
 	exe, _ := os.Executable()
 	exeDir := ""
 	if exe != "" {

@@ -1,4 +1,4 @@
-.PHONY: build test run fmt vet clean gen-level fmt-levels wasm e2e
+.PHONY: build installer test run fmt vet clean gen-level fmt-levels wasm e2e
 
 BIN := build/super-mario.exe
 WEB := pkg/editor/web
@@ -8,6 +8,9 @@ WEB := pkg/editor/web
 # the game binary, so build the wasm first.
 build:
 	go run ./tools/build
+
+installer:
+	go run ./tools/build -installer
 
 wasm:
 	go run ./tools/build -wasm-only

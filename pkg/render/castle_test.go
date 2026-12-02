@@ -6,8 +6,44 @@ import (
 
 	"super-mario/pkg/engine"
 	"super-mario/pkg/game"
+	"super-mario/pkg/level"
 	"super-mario/pkg/render/theme"
 )
+
+func TestSharedCastleOpensAtEveryBuiltinFlag(t *testing.T) {
+	names, err := level.EmbeddedNames()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range names {
+		t.Run(name, func(t *testing.T) {
+			lv, err := level.LoadEmbedded(name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			w := game.NewWorld(lv, &game.Default, engine.NewStateMachine(), 3)
+			w.SetViewport(32*engine.Tile, 15*engine.Tile)
+			door := lv.FlagX + game.CastleDistance
+			w.CameraX = engine.Fixed(max(0, min(lv.Width-32, door-10))) * engine.Tile
+			w.CameraY = 0
+			w.Player.Hidden = true
+			scene := ForLevel(theme.Ink, "ink", lv, theme.TrueColor)
+			cast := scene.T.Cast
+			const px = 4
+			x := door*px - WorldToArtScaled(w.CameraX, px)
+			y := (lv.FlagBot+1)*px - 1
+			shut := scene.Draw(w, px)
+			if got := shut.Px[y*shut.W+x]; got != cast.CastleDoor {
+				t.Fatalf("closed gate at (%d,%d) is %v, want %v", x, y, got, cast.CastleDoor)
+			}
+			w.Cleared = true
+			open := scene.Draw(w, px)
+			if got := open.Px[y*open.W+x]; got != cast.CastleDoorOpen {
+				t.Fatalf("open gate at (%d,%d) is %v, want %v", x, y, got, cast.CastleDoorOpen)
+			}
+		})
+	}
+}
 
 // TestCastleArtIsRectangularAndKnown checks every row of the castle drawing is
 // the same width and only uses letters its palette resolves.
@@ -32,30 +68,13 @@ func TestCastleArtIsRectangularAndKnown(t *testing.T) {
 	}
 }
 
-// TestCastleIsSymmetricBelowTheFlags is the rule the castle was built to: left
-// and right mirror each other. Only the flags may differ, since all three fly
-// the same way, as in the reference picture.
-func TestCastleIsSymmetricBelowTheFlags(t *testing.T) {
+func TestCastleIsSymmetric(t *testing.T) {
 	for r, row := range castleArt {
-		masked := []byte(row)
-		for x, ch := range masked {
-			if ch == 'F' || ch == 'P' {
-				masked[x] = '.'
+		for x := 0; x < len(row)/2; x++ {
+			if row[x] != row[len(row)-1-x] {
+				t.Errorf("castle row %d is not symmetric: %s", r, row)
+				break
 			}
-		}
-		// The outline beside a flagpole belongs to the flag too.
-		for x := range masked {
-			if row[x] == 'K' && ((x > 0 && row[x-1] == 'P') || (x+1 < len(row) && row[x+1] == 'P')) {
-				masked[x] = '.'
-			}
-		}
-		s := string(masked)
-		rev := []byte(s)
-		for i, j := 0, len(rev)-1; i < j; i, j = i+1, j-1 {
-			rev[i], rev[j] = rev[j], rev[i]
-		}
-		if s != string(rev) {
-			t.Errorf("castle row %d is not symmetric:\n  %s", r, row)
 		}
 	}
 }
@@ -140,23 +159,10 @@ func TestCastleDoorReachesTheGround(t *testing.T) {
 	}
 }
 
-// TestCastleMiddleTowerIsHighest checks the silhouette: the middle roof is the
-// highest.
-func TestCastleMiddleTowerIsHighest(t *testing.T) {
-	top := [3]int{-1, -1, -1}
-	for r, row := range castleArt {
-		for x := 0; x < len(row); x++ {
-			if row[x] != 'R' && row[x] != 'r' {
-				continue
-			}
-			i := x * 3 / len(row)
-			if top[i] < 0 || r < top[i] {
-				top[i] = r
-			}
-		}
-	}
-	if !(top[1] < top[0] && top[1] < top[2]) {
-		t.Errorf("roof tops at rows %v: the middle one should be highest", top)
+func TestCastleHasRegularBattlements(t *testing.T) {
+	const crown = "..KKK...KKK...KKK......KKK...KKK...KKK.."
+	if castleArt[0] != crown {
+		t.Errorf("expected two crowns of three equally spaced battlements, got %s", castleArt[0])
 	}
 }
 

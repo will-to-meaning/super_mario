@@ -49,6 +49,24 @@ func TestNewLevelsGoToTheRepoInsideItAndLocalOutside(t *testing.T) {
 	}
 }
 
+func TestInstalledCatalogUsesUserDataEvenInTheRepository(t *testing.T) {
+	config, err := os.UserConfigDir()
+	if err != nil {
+		t.Skip(err)
+	}
+	old := installedBuild
+	t.Cleanup(func() { installedBuild = old })
+	installedBuild = "1"
+	c := Default()
+	want := filepath.Join(config, "super-mario", "levels")
+	if c.LocalDir != want || c.Writable(Builtin) || c.NewLevelSource() != Local {
+		t.Fatalf("installed catalog: local=%q builtin=%q, want local=%q and embedded levels", c.LocalDir, c.BuiltinDir, want)
+	}
+	if _, err := c.Read(Builtin, "1-1"); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestSameNameInBothSourcesListsBoth(t *testing.T) {
 	c, _, local := inRepo(t)
 	os.MkdirAll(local, 0o755)

@@ -16,6 +16,16 @@
 - **排行榜**：前十名，记录分数、用时和日期
 - **终端适配**：真彩 / 256 色 / 单色 / ASCII 四档降级，四档缩放
 
+## Windows 安装
+
+双击 `SuperMario-Setup-<版本>-x64.exe`，在安装向导里选择安装范围和位置。只为当前用户安装时无需管理员权限。安装后可以从开始菜单运行游戏或关卡编辑器，也可以在安装时选建桌面快捷方式。游戏打开终端窗口。
+
+在 Windows 的「设置 → 应用 → 已安装的应用」里卸载 Super Mario。卸载保留 `%APPDATA%\super-mario` 下的排行榜、草稿与自制关卡。已有便携版关卡可从 exe 旁的 `levels\` 复制到 `%APPDATA%\super-mario\levels\`。
+
+### 从源码生成安装包
+
+在 Windows 安装 [Inno Setup 6.5 或更新版本](https://jrsoftware.org/inno-setup/downloads)，然后在仓库根目录运行 `go run ./tools/build -installer`。如果编译器装在自定义目录，用 `-iscc` 指定 `ISCC.exe` 的路径。安装包输出到 `build\`，版本来自 `VERSION`。编译器包含 `Languages\ChineseSimplified.isl` 时会一并打包简体中文界面，可从 [Inno Setup 翻译页](https://jrsoftware.org/inno-setup/translations) 获取。
+
 ## 快速开始
 
 ```bash
@@ -86,7 +96,7 @@ go run ./tools/build
 | 目录 | 用途 |
 |---|---|
 | `pkg/level/data/` | 内置关卡，编进程序。在仓库里运行时新关卡存这里 |
-| 程序旁的 `levels/` | 本地关卡，运行时读取，不用重新编译。分享时把程序和这个文件夹一起拷走 |
+| `%APPDATA%\super-mario\levels\`（安装版）或程序旁的 `levels/`（便携版） | 本地关卡，运行时读取，不用重新编译 |
 
 自己画的关卡默认不进仓库（只有内置的八关进仓库）。想贡献关卡，看 [CONTRIBUTING-LEVELS.md](CONTRIBUTING-LEVELS.md)。
 

@@ -9,72 +9,46 @@ import (
 	"super-mario/pkg/render/theme"
 )
 
-// The castle at the end of the level, where the hero walks in and disappears.
-//
-// Drawn after a reference picture and chosen in preview/castle-image.html
-// (size=A outline=B wall=C roof=A flag=B): it narrows as it rises. The wall is
-// widest, with battlements along its top; three towers stand on it apart, the
-// middle one wider than the side ones, and it steps in again for an upper
-// storey; each tower has a ring of battlements over a light ledge, and a red
-// tiled roof. The whole castle is outlined, except the windows.
-//
-// The windows are dark while the level is being played. When the hero grabs the
-// flagpole the lamps come on, one window after another from the ground up, and
-// stay lit: one solid warm colour with no frame, glowing against the night sky.
-//
-// Forty pixels wide and forty-four tall: ten tiles by eleven. The castle is
-// symmetric about its middle; only the flags are not, since all three fly to
-// the right as in the picture.
-//
-//	S wall          s shadow and mortar   L light stone (ledges, door frame)
-//	R roof          r roof tiles          K outline
-//	Y window        o door (O, a lighter board, is unused now)
-//	F flag          P flagpole            . sky
+// The castle at the end of each level, where the hero walks in.
+// Two towers flank the wide arch. Windows light from the ground up on clear.
 var castleArt = art{
-	"....................PFFF................",
-	"....................PFF.................",
-	"....................P...................",
-	"...................KP...................",
-	"..................KRRK..................",
-	".................KRrrRK.................",
-	"................KRRRRRRK................",
-	"...............KrRrRRrRrK...............",
-	"...............KRRRRRRRRK...............",
-	".....PFFF.....KrRrRrrRrRrK........PFFF..",
-	".....PFF.....KSSSKKSSKKSSSK.......PFF...",
-	".....P.......KLLLLLLLLLLLLK.......P.....",
-	".....PK......KssssssssssssK......KP.....",
-	"....KRRK......KSSSSSSSSSSK......KRRK....",
-	"...KrRrRK.....KSSSSYYSSSSK.....KRrRrK...",
-	"..KRRRRRRK....KSSSYYYYSSSK....KRRRRRRK..",
-	"..KrRrRrRK....KSSSYYYYSSSK....KRrRrRrK..",
-	".KRRRRRRRRK...KSSSYYYYSSSK...KRRRRRRRRK.",
-	"KSSSKKKKSSSK..KSSSSSSSSSSK..KSSSKKKKSSSK",
-	"KLLLLLLLLLLKKKKSSSSSSSSSSKKKKLLLLLLLLLLK",
-	"KssssssssssKSSSKKSSSSSSKKSSSKssssssssssK",
-	".KSSSSSSSSKKLLLLLLLLLLLLLLLLKKSSSSSSSSK.",
-	".KSSSYYSSSKKssssssssssssssssKKSSSYYSSSK.",
-	".KSSYYYYSSK.KSSSSSSSSSSSSSSK.KSSYYYYSSK.",
-	".KSSYYYYSSK.KSSSSSSYYSSSSSSK.KSSYYYYSSK.",
-	".KSSYYYYSSK.KSSSSSYYYYSSSSSK.KSSYYYYSSK.",
-	".KSSSSSSSSK.KSSSSSYYYYSSSSSK.KSSSSSSSSK.",
-	".KSSSSSSSSK.KSSSSSYYYYSSSSSK.KSSSSSSSSK.",
-	".KSSSSSSSSK.KSSSSSSSSSSSSSSK.KSSSSSSSSK.",
-	"KKSSSSSSSSKKKSSSSSSSSSSSSSSKKKSSSSSSSSKK",
-	"SSSKKSSSKKSSSKKSSSKKKKSSSKKSSSKKSSSKKSSS",
-	"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
-	"ssssssssssssssssssssssssssssssssssssssss",
+	"..KKK...KKK...KKK......KKK...KKK...KKK..",
+	"..LLL...LLL...LLL......LLL...LLL...LLL..",
+	"..SSS...SSS...SSS......SSS...SSS...SSS..",
+	"..SSS...SSS...SSS......SSS...SSS...SSS..",
+	"..KSSSSSSSSSSSSSK......KSSSSSSSSSSSSSK..",
+	"..KSsSSSSSSSSsSSK......KSSsSSSSSSSSsSK..",
+	"..KSSSSSYYYSSSSSK......KSSSSSYYYSSSSSK..",
+	"..KSSSSSYYYSSSSSK......KSSSSSYYYSSSSSK..",
+	"..KSSSSSYYYSSSSSK......KSSSSSYYYSSSSSK..",
+	"..KSSSSSYYYSSSSSK......KSSSSSYYYSSSSSK..",
+	"..KSSsSSSSSSSSsSK......KSsSSSSSSSSsSSK..",
+	"..KsssssssssssssK......KsssssssssssssK..",
+	"..KSSSSSSSSSSSSSLLLLLLLLSSSSSSSSSSSSSK..",
+	"..KSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSK..",
+	"..KSSsSSSSSSsSSSSSSSSSSSSSSsSSSSSSsSSK..",
+	"..KLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLK..",
+	"KssssssssssssssssssssssssssssssssssssssK",
 	"KSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSK",
-	"KSSSSYYSSSSSSSSSSLLLLLLSSSSSSSSSSYYSSSSK",
-	"KSSSYYYYSSSSSSSSLLooooLLSSSSSSSSYYYYSSSK",
-	"KSSSYYYYSSSSSSSSLooooooLSSSSSSSSYYYYSSSK",
-	"KSSSYYYYSSSSSSSSLooooooLSSSSSSSSYYYYSSSK",
-	"KSSSSSSSSSSSSSSSLooooooLSSSSSSSSSSSSSSSK",
-	"KSSSSSSSSSSSSSSSLooooooLSSSSSSSSSSSSSSSK",
-	"KSSSSSSSSSSSSSSSLooooooLSSSSSSSSSSSSSSSK",
-	"KSSSSSSSSSSSSSSSLooooooLSSSSSSSSSSSSSSSK",
-	"KSSSSSSSSSSSSSSSLooooooLSSSSSSSSSSSSSSSK",
-	"KSSSSSSSSSSSSSSSLooooooLSSSSSSSSSSSSSSSK",
+	"KSSSSYYYSSSSSSSSSSSSSSSSSSSSSSSSYYYSSSSK",
+	"KSSSSYYYSSSSSSSSSLLLLLLSSSSSSSSSYYYSSSSK",
+	"KSSSSYYYSSSSSSSLLLLooLLLLSSSSSSSYYYSSSSK",
+	"KSSSsSSSSSSsSSLLLooooooLLLSSsSSSSSSsSSSK",
+	"KSSSSSSSSSSSSLLLooooooooLLLSSSSSSSSSSSSK",
+	"KSSSSSSSSSSSLLLooooooooooLLLSSSSSSSSSSSK",
+	"KSSSSSSSSSSLLLooooooooooooLLLSSSSSSSSSSK",
+	"KSSSSSSSSSSLLooooooOOooooooLLSSSSSSSSSSK",
+	"KSSSSsSSSSSLLooooooOOooooooLLSSSSSsSSSSK",
+	"KSSSSSSSSSSLLooooooOOooooooLLSSSSSSSSSSK",
+	"KSSSSSSSSSSLLooooooOOooooooLLSSSSSSSSSSK",
+	"KSSSSSSSSSSLLooooooOOooooooLLSSSSSSSSSSK",
+	"KSSSSSSSSSSLLooooooOOooooooLLSSSSSSSSSSK",
+	"KSSSsSSSSSSLLooooooOOooooooLLSSSSSSsSSSK",
+	"KSSSSSSSSSSLLooooooOOooooooLLSSSSSSSSSSK",
+	"KSSSSSSSSSSLLooooooOOooooooLLSSSSSSSSSSK",
+	"KssssssssssLLooooooOOooooooLLssssssssssK",
+	"KSSSsSSSSSSLLooooooOOooooooLLSSSSSSsSSSK",
+	"KSSSSSSSSSSLLooooooOOooooooLLSSSSSSSSSSK",
 }
 
 // CastleDoorPx is the middle of the door within the drawing, in drawing pixels.
@@ -149,13 +123,7 @@ func windowsLit(w *game.World) int {
 		return 0
 	}
 	n := (w.StepCount()-w.ClearedAt)/windowLightSteps + 1
-	if n > len(castleWindows) {
-		n = len(castleWindows)
-	}
-	if n < 0 {
-		n = 0
-	}
-	return n
+	return min(max(n, 0), len(castleWindows))
 }
 
 // castlePalette colours the castle. open is set once the pole has been grabbed:
@@ -170,10 +138,6 @@ func castlePalette(t theme.Tokens, open bool) palette {
 			return c.CastleWallDark, true
 		case 'L':
 			return c.CastleStoneLight, true
-		case 'R':
-			return c.CastleRoof, true
-		case 'r':
-			return c.CastleRoofTile, true
 		case 'K':
 			return c.CastleOutline, true
 		case 'Y':
@@ -186,10 +150,6 @@ func castlePalette(t theme.Tokens, open bool) palette {
 				return c.CastleDoor, true
 			}
 			return c.CastleDoorDark, true
-		case 'F':
-			return c.CastleFlag, true
-		case 'P':
-			return c.CastleFlagPole, true
 		}
 		return 0, false
 	}
@@ -206,7 +166,7 @@ func (d drawer) castle(w *game.World) {
 	baseY := (lv.FlagBot + 1) * d.px
 	x := doorX*d.px - CastleDoorPx*k - d.camX
 	y := baseY - len(castleArt)*k - d.camY
-	if x > d.artW || x+castleArt.width()*k < 0 {
+	if x >= d.artW || x+castleArt.width()*k <= 0 {
 		return
 	}
 	d.c.blitArt(castleArt, x, y, k, false, castlePalette(d.s.T, w.Cleared))

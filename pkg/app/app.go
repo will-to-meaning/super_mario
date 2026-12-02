@@ -287,19 +287,16 @@ func (a *App) Run() error {
 	defer a.closeEditor()
 
 	events := make(chan tcell.Event, 64)
-	go func() {
-		for {
-			ev := a.screen.PollEvent()
-			if ev == nil {
-				close(events)
-				return
-			}
-			events <- ev
-		}
-	}()
+	stopEvents := make(chan struct{})
+	defer close(stopEvents)
+	go a.screen.ChannelEvents(events, stopEvents)
 
 	ticker := time.NewTicker(time.Second / 60)
 	defer ticker.Stop()
+
+	if !a.animateWindow(events, ticker.C, true) || a.quit {
+		return nil
+	}
 
 	last := time.Now()
 	for !a.quit {
@@ -331,6 +328,7 @@ func (a *App) Run() error {
 			}
 		}
 	}
+	a.animateWindow(events, ticker.C, false)
 	return nil
 }
 
@@ -566,6 +564,14 @@ func (a *App) draw() error {
 		return nil
 	}
 
+	a.paintFrame(w, h)
+	a.screen.Show()
+	a.frameID++
+	return nil
+}
+
+// paintFrame composes the scene before it is presented to the terminal.
+func (a *App) paintFrame(w, h int) {
 	switch a.sm.Current() {
 	case engine.StateTitle:
 		a.screen.Clear()
@@ -579,10 +585,6 @@ func (a *App) draw() error {
 			a.drawPauseMenu(w, h)
 		}
 	}
-
-	a.screen.Show()
-	a.frameID++
-	return nil
 }
 
 // drawTooSmall replaces the view with a single explanatory line.

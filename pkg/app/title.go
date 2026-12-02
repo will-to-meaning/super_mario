@@ -179,12 +179,9 @@ func (a *App) drawMainMenu(w, h int) {
 	}
 
 	menuRows := len(a.title.menu.items)
-	// logo, gap, subtitle, gap, menu
-	total := logoRows + 1 + 1 + 2 + menuRows
-	y := (h - total) / 2
-	if y < 1 {
-		y = 1
-	}
+	const menuGap = 2
+	total := logoRows + menuGap + menuRows
+	y := max(1, (h-total)/2)
 
 	if w >= minLogoCols {
 		top, bottom := LogoSprites()
@@ -197,9 +194,7 @@ func (a *App) drawMainMenu(w, h int) {
 		y += 2
 	}
 
-	y += 1
-	writeCentered(a.screen, y, w, "WORLD  1 - 1", muted)
-	y += 3
+	y += menuGap
 
 	// The menu block: every entry shares one left edge, with a fixed marker
 	// column in front, for the same reason the pause menu does (a selected

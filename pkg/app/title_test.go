@@ -9,6 +9,15 @@ import (
 	"super-mario/pkg/save"
 )
 
+func TestTitleHidesWorldLabel(t *testing.T) {
+	for _, width := range []int{30, 80, 120} {
+		rows := renderTitleText(t, headlessTitleApp(t), width, 24)
+		if containsText(rows, "WORLD") || containsText(rows, "1-1") {
+			t.Errorf("width %d: main menu shows the world label", width)
+		}
+	}
+}
+
 // TestTitleStartsOnTheMenuWithStartSelected checks the default is the thing
 // most people want.
 func TestTitleStartsOnTheMenuWithStartSelected(t *testing.T) {
